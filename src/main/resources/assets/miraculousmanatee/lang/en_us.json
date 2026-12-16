@@ -68,5 +68,17 @@
   "miraculousmanatee.configuration.common": "Common",
   "miraculousmanatee.configuration.common.enableVerboseLogging": "Enable Verbose Logging",
   "miraculousmanatee.configuration.client": "Client",
-  "miraculousmanatee.configuration.client.renderBlubberProjectile": "Render Blubber Projectile"
+  "miraculousmanatee.configuration.client.renderBlubberProjectile": "Render Blubber Projectile",
+  "config.miraculousmanatee.spacebarNoticeHidden": "Hide Spacebar Notice",
+  "config.miraculousmanatee.spacebarDisabled": "Disable Spacebar",
+  "miraculousmanatee.configuration.client.spacebarNoticeHidden": "Hide Spacebar Notice",
+  "miraculousmanatee.configuration.client.spacebarDisabled": "Disable Spacebar",
+  "miraculousmanatee.spacebar.disabled": "Spacebar disabled. Jumping is now a privilege, not a right.",
+  "miraculousmanatee.spacebar.already_hidden": "The spacebar notice is already gone. Go outside.",
+  "miraculousmanatee.spacebar.quiz.title": "Remove Spacebar Notice",
+  "miraculousmanatee.spacebar.quiz.prompt": "Solve this to remove the notice:",
+  "miraculousmanatee.spacebar.quiz.answer_hint": "Your answer (a number)",
+  "miraculousmanatee.spacebar.quiz.submit": "Submit",
+  "miraculousmanatee.spacebar.quiz.correct": "Correct. The spacebar notice has been removed.",
+  "miraculousmanatee.spacebar.quiz.wrong": "Wrong. Here is a new one."
 }

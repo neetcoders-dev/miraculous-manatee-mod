@@ -5,12 +5,14 @@ import net.neetcoders.miraculousmanatee.MiraculousManateeMod;
 import net.neetcoders.miraculousmanatee.client.renderer.EvilManateeRenderer;
 import net.neetcoders.miraculousmanatee.client.renderer.ManateeRenderer;
 import net.neetcoders.miraculousmanatee.client.renderer.PenguinRenderer;
+import net.neetcoders.miraculousmanatee.client.spacebar.SpacebarNotice;
 import net.neetcoders.miraculousmanatee.config.ModClientConfig;
 import net.neetcoders.miraculousmanatee.registry.ModEntities;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 
 @EventBusSubscriber(modid = MiraculousManateeMod.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ClientEventHandlers {
@@ -25,5 +27,11 @@ public final class ClientEventHandlers {
         if (ModClientConfig.RENDER_BLUBBER_PROJECTILE.get()) {
             event.registerEntityRenderer(ModEntities.BLUBBER_PROJECTILE.get(), ThrownItemRenderer::new);
         }
+    }
+
+    /** HUD overlays. Each registerAboveAll call stacks on top of the previous one. */
+    @SubscribeEvent
+    public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(SpacebarNotice.LAYER_ID, SpacebarNotice::render);
     }
 }
