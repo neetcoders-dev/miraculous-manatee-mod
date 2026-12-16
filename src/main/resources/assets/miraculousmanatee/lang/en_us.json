@@ -80,5 +80,8 @@
   "miraculousmanatee.spacebar.quiz.answer_hint": "Your answer (a number)",
   "miraculousmanatee.spacebar.quiz.submit": "Submit",
   "miraculousmanatee.spacebar.quiz.correct": "Correct. The spacebar notice has been removed.",
-  "miraculousmanatee.spacebar.quiz.wrong": "Wrong. Here is a new one."
+  "miraculousmanatee.spacebar.quiz.wrong": "Wrong. Here is a new one.",
+  "config.miraculousmanatee.jumpscareIntervalSeconds": "Jumpscare Interval (Seconds, 0 = Off)",
+  "miraculousmanatee.configuration.client.jumpscareIntervalSeconds": "Jumpscare Interval (Seconds, 0 = Off)",
+  "miraculousmanatee.jumpscare.subtitle": "Manatee screams"
 }

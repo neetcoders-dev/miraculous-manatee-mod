@@ -2,6 +2,7 @@ package net.neetcoders.miraculousmanatee.client;
 
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.neetcoders.miraculousmanatee.MiraculousManateeMod;
+import net.neetcoders.miraculousmanatee.client.jumpscare.ManateeJumpscare;
 import net.neetcoders.miraculousmanatee.client.renderer.EvilManateeRenderer;
 import net.neetcoders.miraculousmanatee.client.renderer.ManateeRenderer;
 import net.neetcoders.miraculousmanatee.client.renderer.PenguinRenderer;
@@ -33,5 +34,6 @@ public final class ClientEventHandlers {
     @SubscribeEvent
     public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(SpacebarNotice.LAYER_ID, SpacebarNotice::render);
+        event.registerAboveAll(ManateeJumpscare.LAYER_ID, ManateeJumpscare::render);
     }
 }
