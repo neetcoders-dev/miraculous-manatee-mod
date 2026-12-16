@@ -83,5 +83,9 @@
   "miraculousmanatee.spacebar.quiz.wrong": "Wrong. Here is a new one.",
   "config.miraculousmanatee.jumpscareIntervalSeconds": "Jumpscare Interval (Seconds, 0 = Off)",
   "miraculousmanatee.configuration.client.jumpscareIntervalSeconds": "Jumpscare Interval (Seconds, 0 = Off)",
-  "miraculousmanatee.jumpscare.subtitle": "Manatee screams"
+  "miraculousmanatee.jumpscare.subtitle": "Manatee screams",
+  "item.miraculousmanatee.manatee_autograder": "Manatee Autograder",
+  "miraculousmanatee.autograder.result": "[Manatee Autograder] %s/100: %s",
+  "miraculousmanatee.autograder.crashed": "[Manatee Autograder] The autograder crashed: %s",
+  "miraculousmanatee.autograder.no_grade": "[Manatee Autograder] The autograder returned no grade."
 }

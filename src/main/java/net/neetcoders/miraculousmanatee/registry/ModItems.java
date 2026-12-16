@@ -4,6 +4,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.neetcoders.miraculousmanatee.MiraculousManateeMod;
 import net.neetcoders.miraculousmanatee.item.BlubberBlasterItem;
+import net.neetcoders.miraculousmanatee.item.ManateeAutograderItem;
 import net.neetcoders.miraculousmanatee.item.NamedBlockItem;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -18,6 +19,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> BLUBBER_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.BLUBBER_BLOCK);
     public static final DeferredItem<BlubberBlasterItem> BLUBBER_BLASTER = ITEMS.registerItem("blubber_blaster",
             BlubberBlasterItem::new, new Item.Properties().stacksTo(1));
+    /** Grades the offhand item. The grading logic is in {@code item/autograder/Grader.java}. */
+    public static final DeferredItem<ManateeAutograderItem> MANATEE_AUTOGRADER = ITEMS.registerItem(
+            "manatee_autograder", ManateeAutograderItem::new, new Item.Properties().stacksTo(1));
 
     public static final DeferredItem<BlockItem> LUMINOUS_CATTAIL = ITEMS.registerSimpleBlockItem(ModBlocks.LUMINOUS_CATTAIL);
     public static final DeferredItem<BlockItem> MISTVEIL_FERN = ITEMS.registerSimpleBlockItem(ModBlocks.MISTVEIL_FERN);
