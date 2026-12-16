@@ -84,7 +84,8 @@ current `mod_version` is published; setup and release instructions are in README
 | --- | --- |
 | `MiraculousManateeMod.java` | Entry point. Registers all `DeferredRegister`s and the three configs. `id(path)` builds mod `ResourceLocation`s. |
 | `registry/ModBlocks.java` | `blubber_pile`, `blubber_block`, five spring plants (`luminous_cattail`, `mistveil_fern`, `springheart_bloom`, `azure_dewcap`, `moonlit_lotus`) via `registerSpringPlant`. |
-| `registry/ModItems.java` | `blubber`, `blubber_blaster`, block items for every block, three spawn eggs. |
+| `registry/ModItems.java` | `blubber`, `blubber_blaster`, `manatee_autograder`, block items for every block, three spawn eggs. |
+| `registry/ModSounds.java` | Sound events (`manatee_jumpscare`); the .ogg files are mapped in `sounds.json`. |
 | `registry/ModEntities.java` | `manatee` (WATER_CREATURE), `evil_manatee` (MONSTER), `penguin` (CREATURE), `blubber_projectile`. |
 | `registry/ModCreativeTabs.java` | Single tab `main`; contents are added in `ModEventHandlers`. |
 | `registry/ModEventHandlers.java` | Mod-bus events: manatee belly `ItemHandler` capability, entity attributes, spawn placements, creative tab contents. |
@@ -97,6 +98,8 @@ current `mod_version` is published; setup and release instructions are in README
 | `block/BlubberBlock.java` | Solid blubber block. |
 | `item/BlubberBlasterItem.java` | GeckoLib-animated gun, cooldown from server config. |
 | `item/NamedBlockItem.java` | BlockItem with its own item translation key. |
+| `item/ManateeAutograderItem.java` | Right-click: builds a `Submission` from the offhand, shows the `Grade` in chat, explodes (no block damage) if asked. Catches grader exceptions. |
+| `item/autograder/` | `Submission`, `Grade` records and `Grader.grade` (the hand-edited, deliberately silly grading logic). Plain Java, no Minecraft imports. |
 | `worldgen/ModWorldgen.java` | Registers biome modifier codec and `spring_pool` feature; registers TerraBlender region + surface rules in common setup. |
 | `worldgen/ModBiomes.java` | `MANATEE_SPRINGS` biome resource key. |
 | `worldgen/ModOverworldRegion.java` | TerraBlender region: vanilla layout with swamp replaced by Manatee Springs. |
@@ -105,8 +108,12 @@ current `mod_version` is published; setup and release instructions are in README
 | `worldgen/feature/SpringPoolFeature.java` | Carves bowl-shaped spring pools with a bubble column vent. |
 | `config/ModServerConfig.java` | Per-world gameplay: spawn settings per mob (`SpawnConfig` helper), blaster cooldown, taming, fat/grazing, rage. |
 | `config/ModCommonConfig.java` | `enableVerboseLogging` (reserved, unused). |
-| `config/ModClientConfig.java` | `renderBlubberProjectile`. |
-| `client/ClientEventHandlers.java` | Client mod-bus: registers entity renderers. `Dist.CLIENT` only. |
+| `config/ModClientConfig.java` | `renderBlubberProjectile`, `spacebarNoticeHidden`, `spacebarDisabled` (both written at runtime), `jumpscareIntervalSeconds`. |
+| `client/ClientEventHandlers.java` | Client mod-bus: registers entity renderers and HUD layers (spacebar notice, then jumpscare on top). `Dist.CLIENT` only. |
+| `client/spacebar/SpacebarNotice.java` | Notice HUD layer, `/disable_spacebar` and `/remove_notice` client commands, jump suppression. Opens the quiz one tick after the command. |
+| `client/spacebar/DiffEqQuizScreen.java` | `/remove_notice` quiz screen; a correct answer hides the notice permanently. |
+| `client/spacebar/DiffEqGenerator.java` | Plain-Java random initial-value problems with integer answers. |
+| `client/jumpscare/ManateeJumpscare.java` | Client tick timer plus full-screen HUD layer and scream every `jumpscareIntervalSeconds`. |
 | `client/ClientConfigScreenHooks.java` | Registers the NeoForge config screen; called from the entry point behind a client check. |
 | `client/renderer/*Renderer.java` | GeckoLib renderers. `EvilManateeRenderer` reuses the manatee geo/animations with an alt texture plus glow mask layer. |
 
@@ -123,7 +130,9 @@ assets/miraculousmanatee/
   animations/item/blubber_blaster.animation.json
   textures/entity/  manatee, penguin, evil_manatee, evil_manatee_glowmask
   textures/block/   one png per plant + blubber_block
-  textures/item/    blubber, blubber_blaster
+  textures/item/    blubber, blubber_blaster, manatee_autograder (16x16)
+  textures/gui/     spacebar_notice (512x256), manatee_jumpscare (512x512)
+  sounds.json       manatee_jumpscare -> vanilla ghast screams
   blockstates/, models/block/, models/item/     one json per block / item
   lang/en_us.json   all names + config.miraculousmanatee.* and miraculousmanatee.configuration.* keys
 data/miraculousmanatee/
@@ -147,7 +156,9 @@ Export from there directly to the asset paths above.
 - Config keys are user-facing TOML. **Never rename an existing key**; it silently resets user configs.
   Every new key needs both a `config.miraculousmanatee.<key>` and a `miraculousmanatee.configuration.<key>`
   lang entry.
-- Spawn settings apply after world restart; common/client toggles after game restart.
+- Spawn settings apply after world restart; common/client toggles after game restart, except the spacebar and
+  jumpscare keys, which apply immediately. Config values written from code (`set` + `save`) must not use
+  `gameRestart()`, or `get()` keeps returning the old cached value.
 - Worldgen JSON is hand-written, not datagen. Keep `configured_feature` and `placed_feature` ids in sync
   with the biome json.
 - Mappings are Mojang official + Parchment. Use Mojang names when searching vanilla code.

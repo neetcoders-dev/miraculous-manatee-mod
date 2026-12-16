@@ -8,6 +8,11 @@ A NeoForge mod for Minecraft 1.21 that adds manatees, penguins, an evil manatee 
 - **Blubber**: the manatee's drop. Stack it into piles and blocks, or fire it from the blubber blaster.
 - **Evil manatee**: a monster that walks and swims after players, hops, and occasionally rages.
 - **Penguin**: a passive land animal that follows fish.
+- **Spacebar notice**: a HUD notice about the spacebar. Get rid of it with `/remove_notice` (solve a
+  differential equation) or `/disable_spacebar` (no more jumping, ever, until you edit the config).
+- **Manatee jumpscare**: every 30 seconds of play a manatee screams at you full screen. Set
+  `jumpscareIntervalSeconds` to 0 in the client config to turn it off. Contains flashing images.
+- **Manatee Autograder**: right-click to grade whatever is in your offhand. Some submissions explode.
 
 ## Building and running
 
@@ -44,18 +49,20 @@ normal releases are uploaded as release files. GeckoLib and TerraBlender are dec
 ```
 src/main/java/net/neetcoders/miraculousmanatee/
   MiraculousManateeMod   entry point: wires registers and configs, provides id(path)
-  registry/              ModBlocks, ModItems, ModEntities, ModCreativeTabs, ModEventHandlers
+  registry/              ModBlocks, ModItems, ModEntities, ModSounds, ModCreativeTabs, ModEventHandlers
   entity/                Manatee, EvilManatee, Penguin, BlubberProjectile, entity/goal/ AI goals
-  block/, item/          block and item classes
+  block/, item/          block and item classes; item/autograder/Grader.java holds the autograder's grading logic
   worldgen/              biome key, TerraBlender region + surface rules, spring pool feature, config-driven spawns
   config/                ModServerConfig / ModCommonConfig / ModClientConfig (NeoForge ModConfigSpec)
   client/                renderers and client-only event handlers (never referenced from common code)
+                         client/spacebar/ (notice, commands, quiz), client/jumpscare/
 
 src/main/resources/
   assets/miraculousmanatee/
     geo/entity/<name>.geo.json, geo/item/<name>.geo.json            GeckoLib models
     animations/entity/<name>.animation.json, animations/item/...    GeckoLib animations
-    textures/entity/, textures/block/, textures/item/
+    textures/entity/, textures/block/, textures/item/, textures/gui/ (HUD images)
+    sounds.json                                                     sound event -> .ogg mapping
     blockstates/, models/, lang/en_us.json
   data/miraculousmanatee/worldgen/                                  biome, configured/placed features
   data/miraculousmanatee/neoforge/biome_modifier/                   attaches ConfigurableSpringsSpawnsModifier
@@ -86,6 +93,7 @@ Config) that edits the same TOML values.
 | --- | --- | --- |
 | `serverconfig/miraculousmanatee-server.toml` (per world) | gameplay | natural spawns per mob (`manatee.*`, `penguin.*`, `evilManatee.*`), blubber blaster cooldown, taming chance, manatee fat/grazing, evil manatee rage |
 | `config/miraculousmanatee-common.toml` | shared, non-visual | verbose logging toggle (reserved, unused) |
-| `config/miraculousmanatee-client.toml` | visual only | render blubber projectiles |
+| `config/miraculousmanatee-client.toml` | client only | render blubber projectiles, spacebar notice hidden / spacebar disabled (set by the commands), jumpscare interval (0 = off) |
 
-Spawn options take effect after a world restart; the common and client toggles after a game restart.
+Spawn options take effect after a world restart; the common and client toggles after a game restart, except
+the spacebar and jumpscare options, which apply immediately.
