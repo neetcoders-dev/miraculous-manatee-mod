@@ -84,7 +84,7 @@ current `mod_version` is published; setup and release instructions are in README
 | --- | --- |
 | `MiraculousManateeMod.java` | Entry point. Registers all `DeferredRegister`s and the three configs. `id(path)` builds mod `ResourceLocation`s. |
 | `registry/ModBlocks.java` | `blubber_pile`, `blubber_block`, five spring plants (`luminous_cattail`, `mistveil_fern`, `springheart_bloom`, `azure_dewcap`, `moonlit_lotus`) via `registerSpringPlant`. |
-| `registry/ModItems.java` | `blubber`, `blubber_blaster`, `manatee_autograder`, block items for every block, three spawn eggs. |
+| `registry/ModItems.java` | `blubber`, `blubber_blaster`, `manatee_autograder`, `neutron_star`, block items for every block, three spawn eggs. |
 | `registry/ModSounds.java` | Sound events (`manatee_jumpscare`); the .ogg files are mapped in `sounds.json`. |
 | `registry/ModEntities.java` | `manatee` (WATER_CREATURE), `evil_manatee` (MONSTER), `penguin` (CREATURE), `blubber_projectile`. |
 | `registry/ModCreativeTabs.java` | Single tab `main`; contents are added in `ModEventHandlers`. |
@@ -98,24 +98,29 @@ current `mod_version` is published; setup and release instructions are in README
 | `block/BlubberBlock.java` | Solid blubber block. |
 | `item/BlubberBlasterItem.java` | GeckoLib-animated gun, cooldown from server config. |
 | `item/NamedBlockItem.java` | BlockItem with its own item translation key. |
-| `item/ManateeAutograderItem.java` | Right-click: builds a `Submission` from inventory slot 0 (can be the autograder itself; plus dimension and health), shows the `Grade` in chat, then eats the submitted stack (never the autograder) / gives the reward item if asked, then explodes (no block damage) if asked. Catches grader exceptions. Refuses Q-drops. No recipe (uncraftable). |
+| `item/ManateeAutograderItem.java` | Right-click: `gradeFirstSlot` (shared with `PopQuiz`) builds a `Submission` from inventory slot 0 (can be the autograder itself; plus dimension and health), shows the `Grade` in chat, then eats the submitted stack (never the autograder) / gives the reward item if asked, then explodes (no block damage) if asked. Catches grader exceptions. Refuses Q-drops. No recipe (uncraftable). |
 | `item/AutograderBinding.java` | Game-bus events that bind one autograder to every player: given on join and re-given within a second if missing, toss cancelled, kept out of death drops, swept back out of closed containers, blocked from item frames, armor stands, allays and decorated pots. |
 | `item/autograder/` | `Submission`, `Grade` (3-arg short form, or with `rewardItemId`/`eatsHomework`) records and `Grader.grade` (first-match `if` rules, then score modifiers; deliberately silly, the "curve" is intentionally broken). Plain Java, no Minecraft imports. |
+| `item/PopQuiz.java` | Server tick timer: every `popQuiz.intervalMinutes` (randomised +-50%) titles "POP QUIZ" to every player, then grades their slot 0 three seconds later via `ManateeAutograderItem.gradeFirstSlot`. |
+| `item/NeutronStarItem.java` | Slowness IV while carried (`inventoryTick`); as a dropped item, one TNT-style crater explosion on first ground contact (`craterPower`), immune to explosions. Recipe: nether star in 8 iron blocks. |
 | `worldgen/ModWorldgen.java` | Registers biome modifier codec and `spring_pool` feature; registers TerraBlender region + surface rules in common setup. |
 | `worldgen/ModBiomes.java` | `MANATEE_SPRINGS` biome resource key. |
 | `worldgen/ModOverworldRegion.java` | TerraBlender region: vanilla layout with swamp replaced by Manatee Springs. |
 | `worldgen/ModSurfaceRules.java` | Surface blocks for the biome (sand/gravel/clay beds, moss shoreline). |
 | `worldgen/ConfigurableSpringsSpawnsModifier.java` | Biome modifier that reads natural spawns from server config. |
 | `worldgen/feature/SpringPoolFeature.java` | Carves bowl-shaped spring pools with a bubble column vent. |
-| `config/ModServerConfig.java` | Per-world gameplay: spawn settings per mob (`SpawnConfig` helper), blaster cooldown, taming, fat/grazing, rage. |
+| `config/ModServerConfig.java` | Per-world gameplay: spawn settings per mob (`SpawnConfig` helper), blaster cooldown, taming, fat/grazing, rage, `popQuiz.intervalMinutes`, `neutronStar.craterPower`. |
 | `config/ModCommonConfig.java` | `enableVerboseLogging` (reserved, unused). |
-| `config/ModClientConfig.java` | `renderBlubberProjectile`, `spacebarNoticeHidden`, `spacebarDisabled`, `jumpscareIntervalSeconds`, `jumpscareRandomInterval` (all written at runtime by commands). |
+| `config/ModClientConfig.java` | `renderBlubberProjectile`, `spacebarNoticeHidden`, `spacebarDisabled`, `jumpscareIntervalSeconds`, `jumpscareRandomInterval`, `chestCaptchaChancePercent` (all but the last are written at runtime by commands). |
 | `client/ClientEventHandlers.java` | Client mod-bus: registers entity renderers, HUD layers (spacebar notice, then jumpscare on top) and the `JumpscareImages` reload listener. `Dist.CLIENT` only. |
 | `client/spacebar/SpacebarNotice.java` | Notice HUD layer (shown again on every world join), `/disable_spacebar`, `/remove_notice` and `/restore_jump` client commands, jump suppression. Opens the quiz one tick after the command. |
 | `client/spacebar/DiffEqQuizScreen.java` | Quiz screen for `/remove_notice` and `/restore_jump` (`Purpose` enum picks title, prompt and what a correct answer does). Counts wrong attempts (difficulty = attempts / 2), special replies, unhelpful hints, a deliberately off-by-one hint after 8 misses, equation drawn at 1.75x. |
 | `client/spacebar/DiffEqGenerator.java` | Plain-Java random initial-value problems with integer answers; `next(difficulty)` widens ranges (capped at 5); rare word-answer "neutron star" question from difficulty 3. |
 | `client/jumpscare/ManateeJumpscare.java` | Tick timer (fixed `jumpscareIntervalSeconds` or random 1-15 s), cover-fit full-screen HUD layer, scream, and the `/jumpscare` client command (`interval`, `random`, `off`, `now`, no args = status). |
 | `client/jumpscare/JumpscareImages.java` | Reload listener: every PNG under `textures/gui/jumpscares/` in any namespace, any size (read from the PNG header), rescanned on F3+T; `pick()` avoids repeats. |
+| `client/loading/FakeLoadingBar.java` | Overlays a 1.5-3 s loading bar (races to 99%, then stalls) on the survival and creative inventory; swallows input except Escape. |
+| `client/terms/` | `TermsOfService` opens `TermsOfServiceScreen` on every join: text from `assets/miraculousmanatee/terms/terms_of_service.txt`, Accept only after scrolling to the bottom, Decline scrolls back to the top, Escape ignored. |
+| `client/captcha/` | `ManateeCaptcha` swaps chest/barrel/shulker screens (`chestCaptchaChancePercent`) for `ManateeCaptchaScreen`: 3x3 grid of jumpscare images and vanilla block decoys, one fake failure, three strikes closes the container. |
 | `client/ClientConfigScreenHooks.java` | Registers the NeoForge config screen; called from the entry point behind a client check. |
 | `client/renderer/*Renderer.java` | GeckoLib renderers. `EvilManateeRenderer` reuses the manatee geo/animations with an alt texture plus glow mask layer. |
 
@@ -132,9 +137,10 @@ assets/miraculousmanatee/
   animations/item/blubber_blaster.animation.json
   textures/entity/  manatee, penguin, evil_manatee, evil_manatee_glowmask
   textures/block/   one png per plant + blubber_block
-  textures/item/    blubber, blubber_blaster, manatee_autograder (16x16)
+  textures/item/    blubber, blubber_blaster, manatee_autograder, neutron_star (placeholder) (16x16)
   textures/gui/     spacebar_notice (512x256), jumpscares/ (any number of PNGs, any size; made by tools/convert-jumpscares.ps1)
   sounds.json       manatee_jumpscare -> vanilla ghast screams
+  terms/terms_of_service.txt   Terms of Service text, plain text, blank line = paragraph break
   blockstates/, models/block/, models/item/     one json per block / item
   lang/en_us.json   all names + config.miraculousmanatee.* and miraculousmanatee.configuration.* keys
 data/miraculousmanatee/
@@ -142,7 +148,7 @@ data/miraculousmanatee/
   worldgen/configured_feature/  magical_spring_plants, spring_azalea_tree, spring_pool
   worldgen/placed_feature/      dense_kelp, magical_spring_plants, spring_pool, trees_manatee_springs
   neoforge/biome_modifier/configurable_springs_spawns.json   attaches the config-driven spawn modifier
-  recipe/blubber_block.json
+  recipe/blubber_block.json, recipe/neutron_star.json
 data/minecraft/tags/worldgen/biome/   is_overworld, spawns_warm_variant_frogs (adds the biome to vanilla tags)
 ```
 

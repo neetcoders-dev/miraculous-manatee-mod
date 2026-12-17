@@ -20,6 +20,15 @@ A NeoForge mod for Minecraft 1.21 that adds manatees, penguins, an evil manatee 
 - **Manatee Autograder**: every player always carries one; it can't be crafted, dropped, stored or lost on death.
   Right-click to grade whatever is in your first inventory slot. Some submissions explode (including the
   autograder itself), some get eaten, and good grades earn a cookie.
+- **Pop quizzes**: every few minutes (server config, default about 5) everyone gets a "POP QUIZ" title and three
+  seconds later the autograder grades their first slot, ready or not.
+- **Inventory loading bar**: opening your inventory shows a manatee loading bar that races to 99% and then sits there.
+- **Terms of Service**: every join, you must scroll to the bottom of the Terms and click Accept. Decline sends you
+  back to the top. The text is `assets/miraculousmanatee/terms/terms_of_service.txt`.
+- **Manatee CAPTCHA**: chests, barrels and shulker boxes sometimes (25%) ask you to select every square with a
+  manatee first (the squares are the jumpscare images). Three failures and the chest stays shut.
+- **Neutron star**: a nether star in eight iron blocks. Carrying it slows you to a crawl; drop it and it blasts a
+  crater where it lands.
 
 ## Building and running
 
@@ -98,9 +107,9 @@ Config) that edits the same TOML values.
 
 | File | Scope | Contents |
 | --- | --- | --- |
-| `serverconfig/miraculousmanatee-server.toml` (per world) | gameplay | natural spawns per mob (`manatee.*`, `penguin.*`, `evilManatee.*`), blubber blaster cooldown, taming chance, manatee fat/grazing, evil manatee rage |
+| `serverconfig/miraculousmanatee-server.toml` (per world) | gameplay | natural spawns per mob (`manatee.*`, `penguin.*`, `evilManatee.*`), blubber blaster cooldown, taming chance, manatee fat/grazing, evil manatee rage, pop quiz interval (`popQuiz.intervalMinutes`, 0 = off), neutron star crater power (`neutronStar.craterPower`, 0 = no crater) |
 | `config/miraculousmanatee-common.toml` | shared, non-visual | verbose logging toggle (reserved, unused) |
-| `config/miraculousmanatee-client.toml` | client only | render blubber projectiles, spacebar notice hidden / spacebar disabled, jumpscare interval (0 = off) / random 1-15 s interval (all set by the commands too) |
+| `config/miraculousmanatee-client.toml` | client only | render blubber projectiles, spacebar notice hidden / spacebar disabled, jumpscare interval (0 = off) / random 1-15 s interval (all set by the commands too), chest CAPTCHA chance in percent (`chestCaptchaChancePercent`, 0 = off) |
 
 Spawn options take effect after a world restart; the common and client toggles after a game restart, except
 the spacebar and jumpscare options, which apply immediately.
