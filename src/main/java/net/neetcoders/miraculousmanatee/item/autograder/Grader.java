@@ -5,8 +5,9 @@ package net.neetcoders.miraculousmanatee.item.autograder;
  *
  * <p>Right-clicking with the Manatee Autograder calls {@link #grade(Submission)} with whatever is in the player's
  * first inventory slot (the leftmost hotbar slot), which can be the autograder itself. Whatever {@link Grade} you
- * return is shown in chat, then the reward is given / the homework is eaten (never the autograder, it can't leave the
- * inventory), and finally, if its explosion power is above 0, the player explodes (blocks are never damaged).
+ * return is shown in chat, then the homework is eaten or confiscated (never the autograder, it can't leave the
+ * inventory), the reward is given, and finally, if its explosion power is above 0, the player explodes (blocks are
+ * never damaged).
  *
  * <p>How it works: the rules below are checked from top to bottom and the <b>first one that matches wins</b>
  * (it {@code return}s straight away). If no special rule matches, the submission gets a normal score, and then a few
@@ -40,9 +41,15 @@ public final class Grader {
                     4f);
         }
 
+        // An actual neutron star. Contraband: confiscated and thrown on the floor (where it makes a crater).
+        if (item.equals("miraculousmanatee:neutron_star")) {
+            return new Grade(0, "Neutron stars are not permitted in the exam hall. Confiscated.", 0f, null, false,
+                    true);
+        }
+
         // A nether star is a neutron star. Too dense. Explodes.
         if (item.equals("minecraft:nether_star")) {
-            return new Grade(-1, "You submitted a neutron star. The autograder did not survive.", 4f);
+            return new Grade(-1, "You submitted a neutron star. The autograder did not survive.", 500f);
         }
 
         // TNT does what TNT does.
@@ -65,9 +72,16 @@ public final class Grader {
             return new Grade(1, "Bro submitted dirt", 0f);
         }
 
+        // coal nuke
         if (item.equals("minecraft:coal") || item.equals("minecraft:charcoal")) {
             return new Grade(20, "COAL NUKE", 10f);
         }
+
+        // violence
+        if (item.contains("sword") || item.contains("bow")) {
+            return new Grade(500, "Violence is encouraged", 0f);
+        }
+
         // Books are too long to read.
         if (item.equals("minecraft:writable_book") || item.equals("minecraft:written_book")) {
             return new Grade(40, "Not reading allat.", 10f);
@@ -109,27 +123,27 @@ public final class Grader {
             comment = comment + " Low HP. Extension granted.";
         }
 
-        // The grading curve. DELIBERATELY BROKEN, DO NOT FIX: scores above 90 "overflow" and wrap around to
+        // The grading curve. DELIBERATELY BROKEN, DO NOT FIX: scores above 75 "overflow" and wrap around to
         // negative. That is the joke. It must stay.
-        if (score > 50) {
+        if (score > 75) {
             score = score - 100; // curve overflow
             comment = comment + " Curved.";
+        }
+
+        if (item.equals("minecraft:bucket")) {
+            score = 67;
         }
 
         // ---------- Rewards ----------
 
         String reward = null;
-        if (score >= 0) {
+        if (score == 67) {
+            reward = "minecraft:saddle";
+            comment = "SIX SEVENNNN";
+        } else if (score >= 0) {
             reward = "minecraft:cookie";
         } else {
             reward = "minecraft:dirt";
-        }
-
-        // "Dev" is the player name in the development client, so this is the programmer testing their own mod.
-        // Their score is still calculated as normal, they just always get a cookie.
-        if (submission.playerName().equals("Dev")) {
-            comment = comment + " Grading your own code? Bold.";
-            reward = "minecraft:cookie";
         }
 
         return new Grade(score, comment, 0f, reward, false);

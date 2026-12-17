@@ -80,9 +80,14 @@ public class ManateeAutograderItem extends Item {
         player.sendSystemMessage(Component.translatable("miraculousmanatee.autograder.result", grade.score(),
                 comment));
 
-        // The autograder can never leave the player's inventory, so it is never eaten.
-        if (grade.eatsHomework() && !submitted.isEmpty() && !(submitted.getItem() instanceof ManateeAutograderItem)) {
+        // The autograder can never leave the player's inventory, so it is never eaten or confiscated.
+        boolean removable = !submitted.isEmpty() && !(submitted.getItem() instanceof ManateeAutograderItem);
+        if (grade.eatsHomework() && removable) {
             player.getInventory().setItem(SUBMISSION_SLOT, ItemStack.EMPTY);
+        } else if (grade.confiscatesHomework() && removable) {
+            // Thrown on the ground in front of the player, like pressing Q.
+            player.getInventory().setItem(SUBMISSION_SLOT, ItemStack.EMPTY);
+            player.drop(submitted, true);
         }
 
         giveReward(player, grade.rewardItemId());
