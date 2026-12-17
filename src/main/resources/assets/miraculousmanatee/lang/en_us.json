@@ -87,5 +87,7 @@
   "item.miraculousmanatee.manatee_autograder": "Manatee Autograder",
   "miraculousmanatee.autograder.result": "[Manatee Autograder] %s/100: %s",
   "miraculousmanatee.autograder.crashed": "[Manatee Autograder] The autograder crashed: %s",
-  "miraculousmanatee.autograder.no_grade": "[Manatee Autograder] The autograder returned no grade."
+  "miraculousmanatee.autograder.no_grade": "[Manatee Autograder] The autograder returned no grade.",
+  "miraculousmanatee.autograder.reward": "[Manatee Autograder] You received: %s",
+  "miraculousmanatee.autograder.unknown_reward": "[Manatee Autograder] Tried to reward you with '%s', but that item does not exist."
 }
