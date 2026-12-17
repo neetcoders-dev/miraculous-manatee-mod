@@ -8,8 +8,9 @@ A NeoForge mod for Minecraft 1.21 that adds manatees, penguins, an evil manatee 
 - **Blubber**: the manatee's drop. Stack it into piles and blocks, or fire it from the blubber blaster.
 - **Evil manatee**: a monster that walks and swims after players, hops, and occasionally rages.
 - **Penguin**: a passive land animal that follows fish.
-- **Spacebar notice**: a HUD notice about the spacebar. Get rid of it with `/remove_notice` (solve a
-  differential equation) or `/disable_spacebar` (no more jumping, ever, until you edit the config).
+- **Spacebar notice**: a HUD notice about the spacebar that comes back every time you join a world. Hide it
+  with `/remove_notice` (solve a differential equation) or `/disable_spacebar` (also no more jumping). Get
+  jumping back with `/restore_jump` (solve another differential equation).
 - **Manatee jumpscare**: every 30 seconds of play a manatee screams at you full screen. Set
   `jumpscareIntervalSeconds` to 0 in the client config to turn it off. Contains flashing images.
 - **Manatee Autograder**: right-click to grade whatever is in your other hand. Some submissions explode, some get

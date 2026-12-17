@@ -12,15 +12,22 @@ import net.neetcoders.miraculousmanatee.config.ModClientConfig;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 
 /**
- * The spacebar notice: a HUD image that stays on screen until the player either gives up jumping
- * ({@code /disable_spacebar}) or solves a differential equation ({@code /remove_notice}). Both choices are saved in
- * the client config, so they survive restarts. The HUD layer itself is registered in
- * {@code ClientEventHandlers#onRegisterGuiLayers}.
+ * The spacebar notice: a HUD image reminding the player where the spacebar is.
+ *
+ * <ul>
+ *   <li>It comes back every time the player joins a world.</li>
+ *   <li>{@code /remove_notice}: solve a differential equation to hide it until the next join.</li>
+ *   <li>{@code /disable_spacebar}: hide it AND lose the ability to jump. This one is saved and survives rejoining.</li>
+ *   <li>{@code /restore_jump}: solve a differential equation to get jumping back.</li>
+ * </ul>
+ *
+ * <p>The HUD layer itself is registered in {@code ClientEventHandlers#onRegisterGuiLayers}.
  */
 @EventBusSubscriber(modid = MiraculousManateeMod.MOD_ID, value = Dist.CLIENT)
 public final class SpacebarNotice {
@@ -31,10 +38,10 @@ public final class SpacebarNotice {
     private static final int TOP_MARGIN = 4;
 
     /**
-     * Set by {@code /remove_notice}, consumed on the next client tick. Opening the quiz straight from the command
-     * would race the chat screen closing itself after the command runs.
+     * Set by {@code /remove_notice} or {@code /restore_jump}, consumed on the next client tick. Opening the quiz
+     * straight from the command would race the chat screen closing itself after the command runs.
      */
-    private static boolean quizPending;
+    private static DiffEqQuizScreen.Purpose pendingQuiz;
 
     private SpacebarNotice() {
     }
@@ -56,16 +63,33 @@ public final class SpacebarNotice {
         RenderSystem.disableBlend();
     }
 
-    /** Called by the quiz screen on a correct answer. */
-    public static void hideNoticeForever() {
-        ModClientConfig.SPACEBAR_NOTICE_HIDDEN.set(true);
+    /** Called by the quiz screen when the {@code /remove_notice} equation is solved. */
+    public static void hideNotice() {
+        setNoticeHidden(true);
+    }
+
+    /** Called by the quiz screen when the {@code /restore_jump} equation is solved. */
+    public static void restoreJump() {
+        ModClientConfig.SPACEBAR_DISABLED.set(false);
+        ModClientConfig.SPACEBAR_DISABLED.save();
+    }
+
+    private static void setNoticeHidden(boolean hidden) {
+        ModClientConfig.SPACEBAR_NOTICE_HIDDEN.set(hidden);
         ModClientConfig.SPACEBAR_NOTICE_HIDDEN.save();
+    }
+
+    /** The notice comes back every time the player joins (or rejoins) a world or server. */
+    @SubscribeEvent
+    public static void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
+        setNoticeHidden(false);
+        pendingQuiz = null;
     }
 
     @SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("disable_spacebar").executes(context -> {
-            ModClientConfig.SPACEBAR_NOTICE_HIDDEN.set(true);
+            setNoticeHidden(true);
             ModClientConfig.SPACEBAR_DISABLED.set(true);
             ModClientConfig.SPACEBAR_DISABLED.save();
             context.getSource().sendSystemMessage(Component.translatable("miraculousmanatee.spacebar.disabled"));
@@ -76,7 +100,16 @@ public final class SpacebarNotice {
                 context.getSource().sendSystemMessage(
                         Component.translatable("miraculousmanatee.spacebar.already_hidden"));
             } else {
-                quizPending = true;
+                pendingQuiz = DiffEqQuizScreen.Purpose.REMOVE_NOTICE;
+            }
+            return 1;
+        }));
+        event.getDispatcher().register(Commands.literal("restore_jump").executes(context -> {
+            if (!ModClientConfig.SPACEBAR_DISABLED.get()) {
+                context.getSource().sendSystemMessage(
+                        Component.translatable("miraculousmanatee.spacebar.restore.already_jumping"));
+            } else {
+                pendingQuiz = DiffEqQuizScreen.Purpose.RESTORE_JUMP;
             }
             return 1;
         }));
@@ -84,15 +117,15 @@ public final class SpacebarNotice {
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
-        if (!quizPending) {
+        if (pendingQuiz == null) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) {
-            quizPending = false;
+            pendingQuiz = null;
         } else if (minecraft.screen == null) {
-            quizPending = false;
-            minecraft.setScreen(new DiffEqQuizScreen());
+            minecraft.setScreen(new DiffEqQuizScreen(pendingQuiz));
+            pendingQuiz = null;
         }
     }
 

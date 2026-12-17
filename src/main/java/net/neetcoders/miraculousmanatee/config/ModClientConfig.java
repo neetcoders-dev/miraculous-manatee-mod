@@ -21,14 +21,16 @@ public final class ModClientConfig {
                 .translation("config.miraculousmanatee.renderBlubberProjectile")
                 .gameRestart()
                 .define("renderBlubberProjectile", true);
-        // The next two are also written at runtime by /disable_spacebar and the /remove_notice quiz, so they
-        // must not use gameRestart(): ConfigValue#set only refreshes the cached value for no-restart options.
+        // The next two are also written at runtime by the spacebar commands and quizzes, so they must not use
+        // gameRestart(): ConfigValue#set only refreshes the cached value for no-restart options.
         SPACEBAR_NOTICE_HIDDEN = BUILDER
-                .comment("Hide the spacebar notice. Set by passing the /remove_notice quiz or by /disable_spacebar.")
+                .comment("Hide the spacebar notice. Set by the /remove_notice quiz or /disable_spacebar.",
+                        "Reset to false every time you join a world, so the notice always comes back.")
                 .translation("config.miraculousmanatee.spacebarNoticeHidden")
                 .define("spacebarNoticeHidden", false);
         SPACEBAR_DISABLED = BUILDER
-                .comment("Ignore the jump key entirely (also blocks swimming and flying up). Set by /disable_spacebar.")
+                .comment("Ignore the jump key entirely (also blocks swimming and flying up).",
+                        "Set by /disable_spacebar, cleared by passing the /restore_jump quiz.")
                 .translation("config.miraculousmanatee.spacebarDisabled")
                 .define("spacebarDisabled", false);
         JUMPSCARE_INTERVAL_SECONDS = BUILDER

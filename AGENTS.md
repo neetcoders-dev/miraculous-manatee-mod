@@ -110,8 +110,8 @@ current `mod_version` is published; setup and release instructions are in README
 | `config/ModCommonConfig.java` | `enableVerboseLogging` (reserved, unused). |
 | `config/ModClientConfig.java` | `renderBlubberProjectile`, `spacebarNoticeHidden`, `spacebarDisabled` (both written at runtime), `jumpscareIntervalSeconds`. |
 | `client/ClientEventHandlers.java` | Client mod-bus: registers entity renderers and HUD layers (spacebar notice, then jumpscare on top). `Dist.CLIENT` only. |
-| `client/spacebar/SpacebarNotice.java` | Notice HUD layer, `/disable_spacebar` and `/remove_notice` client commands, jump suppression. Opens the quiz one tick after the command. |
-| `client/spacebar/DiffEqQuizScreen.java` | `/remove_notice` quiz screen; a correct answer hides the notice permanently. Counts wrong attempts (difficulty = attempts / 2), special replies, unhelpful hints, a deliberately off-by-one hint after 8 misses, equation drawn at 1.75x. |
+| `client/spacebar/SpacebarNotice.java` | Notice HUD layer (shown again on every world join), `/disable_spacebar`, `/remove_notice` and `/restore_jump` client commands, jump suppression. Opens the quiz one tick after the command. |
+| `client/spacebar/DiffEqQuizScreen.java` | Quiz screen for `/remove_notice` and `/restore_jump` (`Purpose` enum picks title, prompt and what a correct answer does). Counts wrong attempts (difficulty = attempts / 2), special replies, unhelpful hints, a deliberately off-by-one hint after 8 misses, equation drawn at 1.75x. |
 | `client/spacebar/DiffEqGenerator.java` | Plain-Java random initial-value problems with integer answers; `next(difficulty)` widens ranges (capped at 5); rare word-answer "neutron star" question from difficulty 3. |
 | `client/jumpscare/ManateeJumpscare.java` | Client tick timer plus full-screen HUD layer and scream every `jumpscareIntervalSeconds`. |
 | `client/ClientConfigScreenHooks.java` | Registers the NeoForge config screen; called from the entry point behind a client check. |

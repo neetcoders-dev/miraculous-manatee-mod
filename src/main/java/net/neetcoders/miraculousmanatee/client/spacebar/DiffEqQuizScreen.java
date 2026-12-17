@@ -13,8 +13,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Opened by {@code /remove_notice}. A correct answer hides the spacebar notice for good. Every two wrong answers make
- * the questions harder, and after a few wrong answers the screen starts giving (unhelpful) hints.
+ * Opened by {@code /remove_notice} and {@code /restore_jump}; a correct answer does whatever its {@link Purpose} says.
+ * Every two wrong answers make the questions harder, and after a few wrong answers the screen starts giving
+ * (unhelpful) hints.
  */
 public class DiffEqQuizScreen extends Screen {
     private static final int BOX_WIDTH = 200;
@@ -33,13 +34,42 @@ public class DiffEqQuizScreen extends Screen {
             "miraculousmanatee.spacebar.quiz.hint.ask_a_physicist",
     };
 
+    /** What the quiz unlocks. Each purpose has its own title, prompt and success message in the lang file. */
+    public enum Purpose {
+        /** {@code /remove_notice}: hides the notice until the player next joins a world. */
+        REMOVE_NOTICE("miraculousmanatee.spacebar.quiz.title", "miraculousmanatee.spacebar.quiz.prompt",
+                "miraculousmanatee.spacebar.quiz.correct"),
+        /** {@code /restore_jump}: undoes {@code /disable_spacebar}. */
+        RESTORE_JUMP("miraculousmanatee.spacebar.restore.title", "miraculousmanatee.spacebar.restore.prompt",
+                "miraculousmanatee.spacebar.restore.correct");
+
+        private final String titleKey;
+        private final String promptKey;
+        private final String correctKey;
+
+        Purpose(String titleKey, String promptKey, String correctKey) {
+            this.titleKey = titleKey;
+            this.promptKey = promptKey;
+            this.correctKey = correctKey;
+        }
+
+        private void onSolved() {
+            switch (this) {
+                case REMOVE_NOTICE -> SpacebarNotice.hideNotice();
+                case RESTORE_JUMP -> SpacebarNotice.restoreJump();
+            }
+        }
+    }
+
+    private final Purpose purpose;
     private DiffEqGenerator.Question question = DiffEqGenerator.next();
     private EditBox answerBox;
     private Component status = Component.empty();
     private int wrongAttempts;
 
-    public DiffEqQuizScreen() {
-        super(Component.translatable("miraculousmanatee.spacebar.quiz.title"));
+    public DiffEqQuizScreen(Purpose purpose) {
+        super(Component.translatable(purpose.titleKey));
+        this.purpose = purpose;
     }
 
     @Override
@@ -62,10 +92,10 @@ public class DiffEqQuizScreen extends Screen {
     private void submit() {
         String input = answerBox.getValue();
         if (question.isCorrect(input)) {
-            SpacebarNotice.hideNoticeForever();
+            purpose.onSolved();
             if (minecraft.player != null) {
                 minecraft.player.displayClientMessage(
-                        Component.translatable("miraculousmanatee.spacebar.quiz.correct"), false);
+                        Component.translatable(purpose.correctKey), false);
             }
             onClose();
             return;
@@ -129,7 +159,7 @@ public class DiffEqQuizScreen extends Screen {
         int equationTop = top - 16 - equationLines.size() * lineHeight;
 
         graphics.drawCenteredString(font, title, centerX, equationTop - 30, TEXT_COLOR);
-        graphics.drawCenteredString(font, Component.translatable("miraculousmanatee.spacebar.quiz.prompt"), centerX,
+        graphics.drawCenteredString(font, Component.translatable(purpose.promptKey), centerX,
                 equationTop - 14, TEXT_COLOR);
 
         PoseStack pose = graphics.pose();
