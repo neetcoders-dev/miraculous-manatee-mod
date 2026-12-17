@@ -38,52 +38,62 @@ public class ManateeAutograderItem extends Item {
         ItemStack autograder = player.getItemInHand(hand);
         player.getCooldowns().addCooldown(this, COOLDOWN_TICKS);
 
-        if (!level.isClientSide()) {
-            // The submission is whatever is in the first inventory slot (the leftmost hotbar slot). That can be the
-            // autograder itself; Grader decides what happens then.
-            ItemStack submitted = player.getInventory().getItem(SUBMISSION_SLOT);
-            Submission submission = new Submission(
-                    BuiltInRegistries.ITEM.getKey(submitted.getItem()).toString(),
-                    submitted.getCount(),
-                    player.getName().getString(),
-                    level.isRaining(),
-                    level.getDayTime(),
-                    level.dimension().location().toString(),
-                    player.getHealth());
+        if (!level.isClientSide() && !gradeFirstSlot(player)) {
+            return InteractionResultHolder.fail(autograder);
+        }
+        return InteractionResultHolder.sidedSuccess(autograder, level.isClientSide());
+    }
 
-            Grade grade;
-            try {
-                grade = Grader.grade(submission);
-            } catch (RuntimeException e) {
-                player.sendSystemMessage(Component.translatable("miraculousmanatee.autograder.crashed", e.toString()));
-                return InteractionResultHolder.fail(autograder);
-            }
+    /**
+     * Grades the player's first inventory slot (the leftmost hotbar slot) and applies the result: chat message,
+     * eaten homework, reward, explosion. Used by right-clicking and by {@link PopQuiz}. Server side only.
+     *
+     * @return false if the grader crashed or returned no grade
+     */
+    public static boolean gradeFirstSlot(Player player) {
+        Level level = player.level();
+        // That slot can hold the autograder itself; Grader decides what happens then.
+        ItemStack submitted = player.getInventory().getItem(SUBMISSION_SLOT);
+        Submission submission = new Submission(
+                BuiltInRegistries.ITEM.getKey(submitted.getItem()).toString(),
+                submitted.getCount(),
+                player.getName().getString(),
+                level.isRaining(),
+                level.getDayTime(),
+                level.dimension().location().toString(),
+                player.getHealth());
 
-            if (grade == null) {
-                player.sendSystemMessage(Component.translatable("miraculousmanatee.autograder.no_grade"));
-                return InteractionResultHolder.fail(autograder);
-            }
-
-            String comment = grade.comment() == null ? "" : grade.comment();
-            player.sendSystemMessage(Component.translatable("miraculousmanatee.autograder.result", grade.score(),
-                    comment));
-
-            // The autograder can never leave the player's inventory, so it is never eaten.
-            if (grade.eatsHomework() && !submitted.isEmpty() && !submitted.is(this)) {
-                player.getInventory().setItem(SUBMISSION_SLOT, ItemStack.EMPTY);
-            }
-
-            giveReward(player, grade.rewardItemId());
-
-            float power = Math.min(grade.explosionPower(), MAX_EXPLOSION_POWER);
-            if (power > 0) {
-                // Null source so the player is not excluded from their own explosion.
-                level.explode(null, player.getX(), player.getY(), player.getZ(), power,
-                        Level.ExplosionInteraction.NONE);
-            }
+        Grade grade;
+        try {
+            grade = Grader.grade(submission);
+        } catch (RuntimeException e) {
+            player.sendSystemMessage(Component.translatable("miraculousmanatee.autograder.crashed", e.toString()));
+            return false;
         }
 
-        return InteractionResultHolder.sidedSuccess(autograder, level.isClientSide());
+        if (grade == null) {
+            player.sendSystemMessage(Component.translatable("miraculousmanatee.autograder.no_grade"));
+            return false;
+        }
+
+        String comment = grade.comment() == null ? "" : grade.comment();
+        player.sendSystemMessage(Component.translatable("miraculousmanatee.autograder.result", grade.score(),
+                comment));
+
+        // The autograder can never leave the player's inventory, so it is never eaten.
+        if (grade.eatsHomework() && !submitted.isEmpty() && !(submitted.getItem() instanceof ManateeAutograderItem)) {
+            player.getInventory().setItem(SUBMISSION_SLOT, ItemStack.EMPTY);
+        }
+
+        giveReward(player, grade.rewardItemId());
+
+        float power = Math.min(grade.explosionPower(), MAX_EXPLOSION_POWER);
+        if (power > 0) {
+            // Null source so the player is not excluded from their own explosion.
+            level.explode(null, player.getX(), player.getY(), player.getZ(), power,
+                    Level.ExplosionInteraction.NONE);
+        }
+        return true;
     }
 
     /** Pressing Q does nothing: the autograder stays in the inventory. */

@@ -109,5 +109,9 @@
   "miraculousmanatee.autograder.crashed": "[Manatee Autograder] The autograder crashed: %s",
   "miraculousmanatee.autograder.no_grade": "[Manatee Autograder] The autograder returned no grade.",
   "miraculousmanatee.autograder.reward": "[Manatee Autograder] You received: %s",
-  "miraculousmanatee.autograder.unknown_reward": "[Manatee Autograder] Tried to reward you with '%s', but that item does not exist."
+  "miraculousmanatee.autograder.unknown_reward": "[Manatee Autograder] Tried to reward you with '%s', but that item does not exist.",
+  "config.miraculousmanatee.popQuizIntervalMinutes": "Pop Quiz Interval (Minutes, 0 = Off)",
+  "miraculousmanatee.configuration.popQuiz.intervalMinutes": "Pop Quiz Interval (Minutes, 0 = Off)",
+  "miraculousmanatee.pop_quiz.title": "POP QUIZ",
+  "miraculousmanatee.pop_quiz.subtitle": "Your first inventory slot is being graded. Pencils down."
 }
