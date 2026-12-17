@@ -1,0 +1,21 @@
+name: Branch Policy
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+jobs:
+  validate:
+    name: Only dev can merge into main
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate source branch
+        if: |
+          github.head_ref != 'dev' ||
+          github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          echo "Only dev can merge into main."
+          exit 1
