@@ -15,7 +15,8 @@ A NeoForge mod for Minecraft 1.21 that adds manatees, penguins, an evil manatee 
   flashing images. `/jumpscare` shows the settings; `/jumpscare interval <seconds>`, `/jumpscare random`
   (every 1-15 seconds), `/jumpscare off` and `/jumpscare now` change them. Images are every PNG in
   `assets/<namespace>/textures/gui/jumpscares/`, any size (cropped to fill the screen), so resource packs can
-  add more; F3+T picks up changes.
+  add more; F3+T picks up changes. To add images, put them (JPG, PNG, AVIF, WEBP...) in `jumpscare-originals/`
+  and run `.\tools\convert-jumpscares.ps1` (needs ffmpeg): it makes lowercase-named PNGs of at most 1280 px.
 - **Manatee Autograder**: right-click to grade whatever is in your other hand. Some submissions explode, some get
   eaten, and good grades earn a cookie.
 

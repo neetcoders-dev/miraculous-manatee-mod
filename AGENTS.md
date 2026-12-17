@@ -132,7 +132,7 @@ assets/miraculousmanatee/
   textures/entity/  manatee, penguin, evil_manatee, evil_manatee_glowmask
   textures/block/   one png per plant + blubber_block
   textures/item/    blubber, blubber_blaster, manatee_autograder (16x16)
-  textures/gui/     spacebar_notice (512x256), jumpscares/ (any number of PNGs, any size; manatee.png placeholder)
+  textures/gui/     spacebar_notice (512x256), jumpscares/ (any number of PNGs, any size; made by tools/convert-jumpscares.ps1)
   sounds.json       manatee_jumpscare -> vanilla ghast screams
   blockstates/, models/block/, models/item/     one json per block / item
   lang/en_us.json   all names + config.miraculousmanatee.* and miraculousmanatee.configuration.* keys
@@ -150,6 +150,9 @@ GeckoLib assets are resolved **by registry name** (`DefaultedEntityGeoModel`). A
 
 `blockbench/` holds Blockbench source projects (`.bbmodel`, not shipped; excluded by `build.gradle`).
 Export from there directly to the asset paths above.
+
+`tools/convert-jumpscares.ps1` (needs ffmpeg) turns images in the git-ignored `jumpscare-originals/` into lowercase-named
+PNGs, max 1280 px, in `textures/gui/jumpscares/`. Resource file names must be lowercase and textures must be PNG.
 
 ## Conventions and gotchas
 
