@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#*#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:iron_block"
+    },
+    "*": {
+      "item": "minecraft:nether_star"
+    }
+  },
+  "result": {
+    "id": "miraculousmanatee:neutron_star",
+    "count": 1
+  }
+}

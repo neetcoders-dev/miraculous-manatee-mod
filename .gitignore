@@ -40,3 +40,6 @@ run/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+
+### Jumpscare source images (convert with tools/convert-jumpscares.ps1) ###
+jumpscare-originals/

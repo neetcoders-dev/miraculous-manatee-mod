@@ -9,6 +9,7 @@ import net.neetcoders.miraculousmanatee.registry.ModBlocks;
 import net.neetcoders.miraculousmanatee.registry.ModCreativeTabs;
 import net.neetcoders.miraculousmanatee.registry.ModEntities;
 import net.neetcoders.miraculousmanatee.registry.ModItems;
+import net.neetcoders.miraculousmanatee.registry.ModSounds;
 import net.neetcoders.miraculousmanatee.worldgen.ModWorldgen;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -29,6 +30,7 @@ public final class MiraculousManateeMod {
         ModItems.ITEMS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
+        ModSounds.SOUND_EVENTS.register(modEventBus);
         ModWorldgen.register(modEventBus);
 
         modContainer.registerConfig(ModConfig.Type.SERVER, ModServerConfig.SPEC);

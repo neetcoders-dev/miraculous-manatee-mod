@@ -1,0 +1,12 @@
+{
+  "manatee_jumpscare": {
+    "subtitle": "miraculousmanatee.jumpscare.subtitle",
+    "sounds": [
+      "minecraft:mob/ghast/scream1",
+      "minecraft:mob/ghast/scream2",
+      "minecraft:mob/ghast/scream3",
+      "minecraft:mob/ghast/scream4",
+      "minecraft:mob/ghast/scream5"
+    ]
+  }
+}

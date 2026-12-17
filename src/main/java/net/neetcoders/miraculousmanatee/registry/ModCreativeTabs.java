@@ -23,6 +23,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.BLUBBER);
                         output.accept(ModItems.BLUBBER_BLOCK);
                         output.accept(ModItems.BLUBBER_BLASTER);
+                        output.accept(ModItems.MANATEE_AUTOGRADER);
+                        output.accept(ModItems.NEUTRON_STAR);
                         output.accept(ModItems.LUMINOUS_CATTAIL);
                         output.accept(ModItems.MISTVEIL_FERN);
                         output.accept(ModItems.SPRINGHEART_BLOOM);

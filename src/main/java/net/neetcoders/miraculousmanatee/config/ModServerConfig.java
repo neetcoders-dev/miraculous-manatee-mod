@@ -29,6 +29,9 @@ public final class ModServerConfig {
     public static final ModConfigSpec.IntValue EVIL_MANATEE_RAGE_DURATION_TICKS;
     public static final SpawnConfig EVIL_MANATEE_SPAWN;
 
+    public static final ModConfigSpec.IntValue POP_QUIZ_INTERVAL_MINUTES;
+    public static final ModConfigSpec.IntValue NEUTRON_STAR_CRATER_POWER;
+
     static {
         BUILDER.push("manatee");
         MANATEE_SPAWN = SpawnConfig.define(BUILDER, "manatee", "manatee", 100, 1, 5);
@@ -82,6 +85,22 @@ public final class ModServerConfig {
                 .defineInRange("rageDurationTicks", 200, 1, 12000);
         // Evil manatees are night monsters; 25 is deliberately low next to the vanilla zombie's 95.
         EVIL_MANATEE_SPAWN = SpawnConfig.define(BUILDER, "evilManatee", "evil manatee", 25, 1, 2);
+        BUILDER.pop();
+
+        BUILDER.push("popQuiz");
+        POP_QUIZ_INTERVAL_MINUTES = BUILDER
+                .comment("Minutes between surprise pop quizzes: the Manatee Autograder grades every player's first",
+                        "inventory slot without asking. 0 turns pop quizzes off.")
+                .translation(TRANSLATION_PREFIX + "popQuizIntervalMinutes")
+                .defineInRange("intervalMinutes", 5, 0, 120);
+        BUILDER.pop();
+
+        BUILDER.push("neutronStar");
+        NEUTRON_STAR_CRATER_POWER = BUILDER
+                .comment("Explosion power of the crater a dropped neutron star makes when it lands (4 = TNT).",
+                        "This one DOES break blocks. 0 means no crater.")
+                .translation(TRANSLATION_PREFIX + "neutronStarCraterPower")
+                .defineInRange("craterPower", 6, 0, 20);
         BUILDER.pop();
 
         SPEC = BUILDER.build();
