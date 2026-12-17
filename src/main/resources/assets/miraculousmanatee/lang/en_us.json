@@ -113,5 +113,11 @@
   "config.miraculousmanatee.popQuizIntervalMinutes": "Pop Quiz Interval (Minutes, 0 = Off)",
   "miraculousmanatee.configuration.popQuiz.intervalMinutes": "Pop Quiz Interval (Minutes, 0 = Off)",
   "miraculousmanatee.pop_quiz.title": "POP QUIZ",
-  "miraculousmanatee.pop_quiz.subtitle": "Your first inventory slot is being graded. Pencils down."
+  "miraculousmanatee.pop_quiz.subtitle": "Your first inventory slot is being graded. Pencils down.",
+  "miraculousmanatee.loading.title": "Loading inventory...",
+  "miraculousmanatee.loading.message.0": "Counting blubber...",
+  "miraculousmanatee.loading.message.1": "Asking the manatee for permission...",
+  "miraculousmanatee.loading.message.2": "Downloading more RAM...",
+  "miraculousmanatee.loading.message.3": "Reticulating flippers...",
+  "miraculousmanatee.loading.message.4": "Almost there..."
 }
