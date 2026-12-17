@@ -98,7 +98,8 @@ current `mod_version` is published; setup and release instructions are in README
 | `block/BlubberBlock.java` | Solid blubber block. |
 | `item/BlubberBlasterItem.java` | GeckoLib-animated gun, cooldown from server config. |
 | `item/NamedBlockItem.java` | BlockItem with its own item translation key. |
-| `item/ManateeAutograderItem.java` | Right-click: builds a `Submission` from the other hand (plus dimension and health), shows the `Grade` in chat, then eats the submitted stack / gives the reward item if asked, then explodes (no block damage) if asked. Catches grader exceptions. |
+| `item/ManateeAutograderItem.java` | Right-click: builds a `Submission` from inventory slot 0 (can be the autograder itself; plus dimension and health), shows the `Grade` in chat, then eats the submitted stack (never the autograder) / gives the reward item if asked, then explodes (no block damage) if asked. Catches grader exceptions. Refuses Q-drops. No recipe (uncraftable). |
+| `item/AutograderBinding.java` | Game-bus events that bind one autograder to every player: given on join and re-given within a second if missing, toss cancelled, kept out of death drops, swept back out of closed containers, blocked from item frames, armor stands, allays and decorated pots. |
 | `item/autograder/` | `Submission`, `Grade` (3-arg short form, or with `rewardItemId`/`eatsHomework`) records and `Grader.grade` (first-match `if` rules, then score modifiers; deliberately silly, the "curve" is intentionally broken). Plain Java, no Minecraft imports. |
 | `worldgen/ModWorldgen.java` | Registers biome modifier codec and `spring_pool` feature; registers TerraBlender region + surface rules in common setup. |
 | `worldgen/ModBiomes.java` | `MANATEE_SPRINGS` biome resource key. |

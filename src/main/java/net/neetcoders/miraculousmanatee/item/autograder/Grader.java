@@ -4,8 +4,9 @@ package net.neetcoders.miraculousmanatee.item.autograder;
  * THE MANATEE AUTOGRADER'S BRAIN. This is the file to edit.
  *
  * <p>Right-clicking with the Manatee Autograder calls {@link #grade(Submission)} with whatever is in the player's
- * other hand (usually the offhand). Whatever {@link Grade} you return is shown in chat, then the reward is given / the
- * homework is eaten, and finally, if its explosion power is above 0, the player explodes (blocks are never damaged).
+ * first inventory slot (the leftmost hotbar slot), which can be the autograder itself. Whatever {@link Grade} you
+ * return is shown in chat, then the reward is given / the homework is eaten (never the autograder, it can't leave the
+ * inventory), and finally, if its explosion power is above 0, the player explodes (blocks are never damaged).
  *
  * <p>How it works: the rules below are checked from top to bottom and the <b>first one that matches wins</b>
  * (it {@code return}s straight away). If no special rule matches, the submission gets a normal score, and then a few
@@ -28,9 +29,15 @@ public final class Grader {
 
         // ---------- Special rules: first match wins ----------
 
-        // Empty offhand.
+        // Empty first slot.
         if (submission.count() == 0) {
             return new Grade(0, "You turned in nothing.", 0f);
+        }
+
+        // The student submitted the autograder to the autograder. It grades itself and blows up.
+        if (item.equals("miraculousmanatee:manatee_autograder")) {
+            return new Grade(-100, "You submitted the autograder. It graded itself and could not handle the result.",
+                    4f);
         }
 
         // A nether star is a neutron star. Too dense. Explodes.
@@ -55,24 +62,27 @@ public final class Grader {
 
         // Dirt.
         if (item.equals("minecraft:dirt")) {
-            return new Grade(1, "This is literally dirt. One point for showing up.", 0f);
+            return new Grade(1, "Bro submitted dirt", 0f);
         }
 
+        if (item.equals("minecraft:coal") || item.equals("minecraft:charcoal")) {
+            return new Grade(20, "COAL NUKE", 10f);
+        }
         // Books are too long to read.
         if (item.equals("minecraft:writable_book") || item.equals("minecraft:written_book")) {
-            return new Grade(40, "TL;DR.", 0f);
+            return new Grade(40, "Not reading allat.", 10f);
         }
 
         // A clock.
         if (item.equals("minecraft:clock")) {
-            return new Grade(50, "You turned in a clock. Still late.", 0f);
+            return new Grade(50, "Still late.", 0f);
         }
 
         // ---------- Normal grading ----------
 
         // "AI-powered" score: the same item always gets the same score from 0 to 100.
         int score = Math.floorMod(item.hashCode(), 101);
-        String comment = "Graded by advanced manatee intelligence.";
+        String comment = "Graded by AMI (Artificial Manatee Intelligence).";
 
         // ---------- Modifiers: every one that matches is applied, in this order ----------
 
@@ -96,12 +106,12 @@ public final class Grader {
 
         // Low health (2 hearts or less): sympathy, but no extra points.
         if (submission.health() <= 4) {
-            comment = comment + " You look terrible. Extension granted.";
+            comment = comment + " Low HP. Extension granted.";
         }
 
         // The grading curve. DELIBERATELY BROKEN, DO NOT FIX: scores above 90 "overflow" and wrap around to
         // negative. That is the joke. It must stay.
-        if (score > 90) {
+        if (score > 50) {
             score = score - 100; // curve overflow
             comment = comment + " Curved.";
         }
@@ -109,9 +119,9 @@ public final class Grader {
         // ---------- Rewards ----------
 
         String reward = null;
-        if (score >= 90) {
+        if (score >= 0) {
             reward = "minecraft:cookie";
-        } else if (score < 0) {
+        } else {
             reward = "minecraft:dirt";
         }
 

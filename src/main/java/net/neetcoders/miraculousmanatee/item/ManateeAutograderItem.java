@@ -15,11 +15,16 @@ import net.neetcoders.miraculousmanatee.item.autograder.Grader;
 import net.neetcoders.miraculousmanatee.item.autograder.Submission;
 
 /**
- * Grades whatever is in the player's other hand (usually the offhand). The grading itself is in {@link Grader};
- * this class only gathers the {@link Submission}, then shows and applies the {@link Grade}: chat message, eaten
- * homework and reward, explosion.
+ * Grades whatever is in the player's first inventory slot (the leftmost hotbar slot). The grading itself is in
+ * {@link Grader}; this class only gathers the {@link Submission}, then shows and applies the {@link Grade}: chat
+ * message, eaten homework and reward, explosion.
+ *
+ * <p>Every player always carries one and can't get rid of it: see {@link AutograderBinding}. Pressing Q is refused
+ * here in {@link #onDroppedByPlayer}.
  */
 public class ManateeAutograderItem extends Item {
+    /** Inventory slot 0 is the leftmost hotbar slot. */
+    public static final int SUBMISSION_SLOT = 0;
     private static final int COOLDOWN_TICKS = 20;
     /** Big explosions scan a huge area for entities and can freeze the server, so the grade is capped. */
     private static final float MAX_EXPLOSION_POWER = 50f;
@@ -34,11 +39,9 @@ public class ManateeAutograderItem extends Item {
         player.getCooldowns().addCooldown(this, COOLDOWN_TICKS);
 
         if (!level.isClientSide()) {
-            // The submission is whatever is in the other hand, so the autograder never grades itself.
-            InteractionHand submissionHand = hand == InteractionHand.MAIN_HAND
-                    ? InteractionHand.OFF_HAND
-                    : InteractionHand.MAIN_HAND;
-            ItemStack submitted = player.getItemInHand(submissionHand);
+            // The submission is whatever is in the first inventory slot (the leftmost hotbar slot). That can be the
+            // autograder itself; Grader decides what happens then.
+            ItemStack submitted = player.getInventory().getItem(SUBMISSION_SLOT);
             Submission submission = new Submission(
                     BuiltInRegistries.ITEM.getKey(submitted.getItem()).toString(),
                     submitted.getCount(),
@@ -65,8 +68,9 @@ public class ManateeAutograderItem extends Item {
             player.sendSystemMessage(Component.translatable("miraculousmanatee.autograder.result", grade.score(),
                     comment));
 
-            if (grade.eatsHomework() && !submitted.isEmpty()) {
-                player.setItemInHand(submissionHand, ItemStack.EMPTY);
+            // The autograder can never leave the player's inventory, so it is never eaten.
+            if (grade.eatsHomework() && !submitted.isEmpty() && !submitted.is(this)) {
+                player.getInventory().setItem(SUBMISSION_SLOT, ItemStack.EMPTY);
             }
 
             giveReward(player, grade.rewardItemId());
@@ -80,6 +84,12 @@ public class ManateeAutograderItem extends Item {
         }
 
         return InteractionResultHolder.sidedSuccess(autograder, level.isClientSide());
+    }
+
+    /** Pressing Q does nothing: the autograder stays in the inventory. */
+    @Override
+    public boolean onDroppedByPlayer(ItemStack item, Player player) {
+        return false;
     }
 
     /** Gives one of {@code itemId}, dropping it at the player if the inventory is full. Unknown ids give nothing. */

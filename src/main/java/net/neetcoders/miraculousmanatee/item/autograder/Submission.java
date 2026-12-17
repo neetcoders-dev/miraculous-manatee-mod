@@ -1,11 +1,12 @@
 package net.neetcoders.miraculousmanatee.item.autograder;
 
 /**
- * What the player turned in: whatever was in their other hand (usually the offhand) when they used the Manatee
- * Autograder.
+ * What the player turned in: whatever was in their first inventory slot (the leftmost hotbar slot) when they used
+ * the Manatee Autograder. That can be the autograder itself.
  *
- * @param itemId     the item's id, e.g. {@code "minecraft:diamond"}; {@code "minecraft:air"} for an empty hand
- * @param count      how many of that item (0 for an empty hand)
+ * @param itemId     the item's id, e.g. {@code "minecraft:diamond"} or {@code "miraculousmanatee:manatee_autograder"};
+ *                   {@code "minecraft:air"} for an empty slot
+ * @param count      how many of that item (0 for an empty slot)
  * @param playerName the player's name
  * @param isRaining  whether it is raining in the player's world
  * @param dayTime    the world's day time in ticks (0 = sunrise, 6000 = noon, 12000 = sunset, 18000 = midnight;
