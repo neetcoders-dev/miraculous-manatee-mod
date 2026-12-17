@@ -98,8 +98,8 @@ current `mod_version` is published; setup and release instructions are in README
 | `block/BlubberBlock.java` | Solid blubber block. |
 | `item/BlubberBlasterItem.java` | GeckoLib-animated gun, cooldown from server config. |
 | `item/NamedBlockItem.java` | BlockItem with its own item translation key. |
-| `item/ManateeAutograderItem.java` | Right-click: builds a `Submission` from the offhand, shows the `Grade` in chat, explodes (no block damage) if asked. Catches grader exceptions. |
-| `item/autograder/` | `Submission`, `Grade` records and `Grader.grade` (the hand-edited, deliberately silly grading logic). Plain Java, no Minecraft imports. |
+| `item/ManateeAutograderItem.java` | Right-click: builds a `Submission` from the offhand (plus dimension and health), shows the `Grade` in chat, then eats the offhand stack / gives the reward item if asked, then explodes (no block damage) if asked. Catches grader exceptions. |
+| `item/autograder/` | `Submission`, `Grade` (3-arg short form, or with `rewardItemId`/`eatsHomework`) records and `Grader.grade` (first-match `if` rules, then score modifiers; deliberately silly, the "curve" is intentionally broken). Plain Java, no Minecraft imports. |
 | `worldgen/ModWorldgen.java` | Registers biome modifier codec and `spring_pool` feature; registers TerraBlender region + surface rules in common setup. |
 | `worldgen/ModBiomes.java` | `MANATEE_SPRINGS` biome resource key. |
 | `worldgen/ModOverworldRegion.java` | TerraBlender region: vanilla layout with swamp replaced by Manatee Springs. |
@@ -111,8 +111,8 @@ current `mod_version` is published; setup and release instructions are in README
 | `config/ModClientConfig.java` | `renderBlubberProjectile`, `spacebarNoticeHidden`, `spacebarDisabled` (both written at runtime), `jumpscareIntervalSeconds`. |
 | `client/ClientEventHandlers.java` | Client mod-bus: registers entity renderers and HUD layers (spacebar notice, then jumpscare on top). `Dist.CLIENT` only. |
 | `client/spacebar/SpacebarNotice.java` | Notice HUD layer, `/disable_spacebar` and `/remove_notice` client commands, jump suppression. Opens the quiz one tick after the command. |
-| `client/spacebar/DiffEqQuizScreen.java` | `/remove_notice` quiz screen; a correct answer hides the notice permanently. |
-| `client/spacebar/DiffEqGenerator.java` | Plain-Java random initial-value problems with integer answers. |
+| `client/spacebar/DiffEqQuizScreen.java` | `/remove_notice` quiz screen; a correct answer hides the notice permanently. Counts wrong attempts (difficulty = attempts / 2), special replies, unhelpful hints, a deliberately off-by-one hint after 8 misses, equation drawn at 1.75x. |
+| `client/spacebar/DiffEqGenerator.java` | Plain-Java random initial-value problems with integer answers; `next(difficulty)` widens ranges (capped at 5); rare word-answer "neutron star" question from difficulty 3. |
 | `client/jumpscare/ManateeJumpscare.java` | Client tick timer plus full-screen HUD layer and scream every `jumpscareIntervalSeconds`. |
 | `client/ClientConfigScreenHooks.java` | Registers the NeoForge config screen; called from the entry point behind a client check. |
 | `client/renderer/*Renderer.java` | GeckoLib renderers. `EvilManateeRenderer` reuses the manatee geo/animations with an alt texture plus glow mask layer. |
