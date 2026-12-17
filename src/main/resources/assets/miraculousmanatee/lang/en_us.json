@@ -119,5 +119,12 @@
   "miraculousmanatee.loading.message.1": "Asking the manatee for permission...",
   "miraculousmanatee.loading.message.2": "Downloading more RAM...",
   "miraculousmanatee.loading.message.3": "Reticulating flippers...",
-  "miraculousmanatee.loading.message.4": "Almost there..."
+  "miraculousmanatee.loading.message.4": "Almost there...",
+  "miraculousmanatee.terms.title": "We've updated our Terms of Service",
+  "miraculousmanatee.terms.updated": "Last updated: %s",
+  "miraculousmanatee.terms.accept": "Accept",
+  "miraculousmanatee.terms.decline": "Decline",
+  "miraculousmanatee.terms.scroll_hint": "Please read the entire agreement. Scroll to the bottom to accept.",
+  "miraculousmanatee.terms.declined": "Your decline has been declined. Please read it again.",
+  "miraculousmanatee.terms.missing": "The Terms of Service could not be found. You agree to them anyway."
 }
