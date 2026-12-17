@@ -4,8 +4,8 @@ package net.neetcoders.miraculousmanatee.item.autograder;
  * THE MANATEE AUTOGRADER'S BRAIN. This is the file to edit.
  *
  * <p>Right-clicking with the Manatee Autograder calls {@link #grade(Submission)} with whatever is in the player's
- * offhand. Whatever {@link Grade} you return is shown in chat, then the reward is given / the homework is eaten, and
- * finally, if its explosion power is above 0, the player explodes (blocks are never damaged).
+ * other hand (usually the offhand). Whatever {@link Grade} you return is shown in chat, then the reward is given / the
+ * homework is eaten, and finally, if its explosion power is above 0, the player explodes (blocks are never damaged).
  *
  * <p>How it works: the rules below are checked from top to bottom and the <b>first one that matches wins</b>
  * (it {@code return}s straight away). If no special rule matches, the submission gets a normal score, and then a few
@@ -68,11 +68,6 @@ public final class Grader {
             return new Grade(50, "You turned in a clock. Still late.", 0f);
         }
 
-        // "Dev" is the player name in the development client, so this is the programmer testing their own mod.
-        if (submission.playerName().equals("Dev")) {
-            return new Grade(100, "Grading your own code? Bold.", 0f, "minecraft:cookie", false);
-        }
-
         // ---------- Normal grading ----------
 
         // "AI-powered" score: the same item always gets the same score from 0 to 100.
@@ -118,6 +113,13 @@ public final class Grader {
             reward = "minecraft:cookie";
         } else if (score < 0) {
             reward = "minecraft:dirt";
+        }
+
+        // "Dev" is the player name in the development client, so this is the programmer testing their own mod.
+        // Their score is still calculated as normal, they just always get a cookie.
+        if (submission.playerName().equals("Dev")) {
+            comment = comment + " Grading your own code? Bold.";
+            reward = "minecraft:cookie";
         }
 
         return new Grade(score, comment, 0f, reward, false);

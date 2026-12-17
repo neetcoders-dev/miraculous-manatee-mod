@@ -12,7 +12,7 @@ A NeoForge mod for Minecraft 1.21 that adds manatees, penguins, an evil manatee 
   differential equation) or `/disable_spacebar` (no more jumping, ever, until you edit the config).
 - **Manatee jumpscare**: every 30 seconds of play a manatee screams at you full screen. Set
   `jumpscareIntervalSeconds` to 0 in the client config to turn it off. Contains flashing images.
-- **Manatee Autograder**: right-click to grade whatever is in your offhand. Some submissions explode, some get
+- **Manatee Autograder**: right-click to grade whatever is in your other hand. Some submissions explode, some get
   eaten, and good grades earn a cookie.
 
 ## Building and running

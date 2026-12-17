@@ -15,8 +15,9 @@ import net.neetcoders.miraculousmanatee.item.autograder.Grader;
 import net.neetcoders.miraculousmanatee.item.autograder.Submission;
 
 /**
- * Grades whatever is in the player's offhand. The grading itself is in {@link Grader}; this class only gathers the
- * {@link Submission}, then shows and applies the {@link Grade}: chat message, eaten homework and reward, explosion.
+ * Grades whatever is in the player's other hand (usually the offhand). The grading itself is in {@link Grader};
+ * this class only gathers the {@link Submission}, then shows and applies the {@link Grade}: chat message, eaten
+ * homework and reward, explosion.
  */
 public class ManateeAutograderItem extends Item {
     private static final int COOLDOWN_TICKS = 20;
@@ -33,10 +34,14 @@ public class ManateeAutograderItem extends Item {
         player.getCooldowns().addCooldown(this, COOLDOWN_TICKS);
 
         if (!level.isClientSide()) {
-            ItemStack offhand = player.getOffhandItem();
+            // The submission is whatever is in the other hand, so the autograder never grades itself.
+            InteractionHand submissionHand = hand == InteractionHand.MAIN_HAND
+                    ? InteractionHand.OFF_HAND
+                    : InteractionHand.MAIN_HAND;
+            ItemStack submitted = player.getItemInHand(submissionHand);
             Submission submission = new Submission(
-                    BuiltInRegistries.ITEM.getKey(offhand.getItem()).toString(),
-                    offhand.getCount(),
+                    BuiltInRegistries.ITEM.getKey(submitted.getItem()).toString(),
+                    submitted.getCount(),
                     player.getName().getString(),
                     level.isRaining(),
                     level.getDayTime(),
@@ -60,8 +65,8 @@ public class ManateeAutograderItem extends Item {
             player.sendSystemMessage(Component.translatable("miraculousmanatee.autograder.result", grade.score(),
                     comment));
 
-            if (grade.eatsHomework() && !offhand.isEmpty()) {
-                player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            if (grade.eatsHomework() && !submitted.isEmpty()) {
+                player.setItemInHand(submissionHand, ItemStack.EMPTY);
             }
 
             giveReward(player, grade.rewardItemId());

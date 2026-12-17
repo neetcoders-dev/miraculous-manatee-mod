@@ -1,7 +1,8 @@
 package net.neetcoders.miraculousmanatee.item.autograder;
 
 /**
- * What the player turned in: whatever was in their offhand when they used the Manatee Autograder.
+ * What the player turned in: whatever was in their other hand (usually the offhand) when they used the Manatee
+ * Autograder.
  *
  * @param itemId     the item's id, e.g. {@code "minecraft:diamond"}; {@code "minecraft:air"} for an empty hand
  * @param count      how many of that item (0 for an empty hand)
