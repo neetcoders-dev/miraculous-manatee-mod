@@ -133,5 +133,9 @@
   "miraculousmanatee.captcha.subtitle": "Click verify once there are none left.",
   "miraculousmanatee.captcha.verify": "Verify",
   "miraculousmanatee.captcha.try_again": "Please try again.",
-  "miraculousmanatee.captcha.denied": "Verification failed. You are a manatee. Manatees may not open chests."
+  "miraculousmanatee.captcha.denied": "Verification failed. You are a manatee. Manatees may not open chests.",
+  "item.miraculousmanatee.neutron_star": "Neutron Star",
+  "item.miraculousmanatee.neutron_star.tooltip": "Extremely dense. Do not drop.",
+  "config.miraculousmanatee.neutronStarCraterPower": "Neutron Star Crater Power (0 = No Crater)",
+  "miraculousmanatee.configuration.neutronStar.craterPower": "Neutron Star Crater Power (0 = No Crater)"
 }
