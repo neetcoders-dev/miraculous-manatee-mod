@@ -11,8 +11,11 @@ A NeoForge mod for Minecraft 1.21 that adds manatees, penguins, an evil manatee 
 - **Spacebar notice**: a HUD notice about the spacebar that comes back every time you join a world. Hide it
   with `/remove_notice` (solve a differential equation) or `/disable_spacebar` (also no more jumping). Get
   jumping back with `/restore_jump` (solve another differential equation).
-- **Manatee jumpscare**: every 30 seconds of play a manatee screams at you full screen. Set
-  `jumpscareIntervalSeconds` to 0 in the client config to turn it off. Contains flashing images.
+- **Manatee jumpscare**: every 30 seconds of play a random jumpscare image screams at you full screen. Contains
+  flashing images. `/jumpscare` shows the settings; `/jumpscare interval <seconds>`, `/jumpscare random`
+  (every 1-15 seconds), `/jumpscare off` and `/jumpscare now` change them. Images are every PNG in
+  `assets/<namespace>/textures/gui/jumpscares/`, any size (cropped to fill the screen), so resource packs can
+  add more; F3+T picks up changes.
 - **Manatee Autograder**: right-click to grade whatever is in your other hand. Some submissions explode, some get
   eaten, and good grades earn a cookie.
 
@@ -95,7 +98,7 @@ Config) that edits the same TOML values.
 | --- | --- | --- |
 | `serverconfig/miraculousmanatee-server.toml` (per world) | gameplay | natural spawns per mob (`manatee.*`, `penguin.*`, `evilManatee.*`), blubber blaster cooldown, taming chance, manatee fat/grazing, evil manatee rage |
 | `config/miraculousmanatee-common.toml` | shared, non-visual | verbose logging toggle (reserved, unused) |
-| `config/miraculousmanatee-client.toml` | client only | render blubber projectiles, spacebar notice hidden / spacebar disabled (set by the commands), jumpscare interval (0 = off) |
+| `config/miraculousmanatee-client.toml` | client only | render blubber projectiles, spacebar notice hidden / spacebar disabled, jumpscare interval (0 = off) / random 1-15 s interval (all set by the commands too) |
 
 Spawn options take effect after a world restart; the common and client toggles after a game restart, except
 the spacebar and jumpscare options, which apply immediately.

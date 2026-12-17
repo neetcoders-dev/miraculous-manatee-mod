@@ -108,12 +108,13 @@ current `mod_version` is published; setup and release instructions are in README
 | `worldgen/feature/SpringPoolFeature.java` | Carves bowl-shaped spring pools with a bubble column vent. |
 | `config/ModServerConfig.java` | Per-world gameplay: spawn settings per mob (`SpawnConfig` helper), blaster cooldown, taming, fat/grazing, rage. |
 | `config/ModCommonConfig.java` | `enableVerboseLogging` (reserved, unused). |
-| `config/ModClientConfig.java` | `renderBlubberProjectile`, `spacebarNoticeHidden`, `spacebarDisabled` (both written at runtime), `jumpscareIntervalSeconds`. |
-| `client/ClientEventHandlers.java` | Client mod-bus: registers entity renderers and HUD layers (spacebar notice, then jumpscare on top). `Dist.CLIENT` only. |
+| `config/ModClientConfig.java` | `renderBlubberProjectile`, `spacebarNoticeHidden`, `spacebarDisabled`, `jumpscareIntervalSeconds`, `jumpscareRandomInterval` (all written at runtime by commands). |
+| `client/ClientEventHandlers.java` | Client mod-bus: registers entity renderers, HUD layers (spacebar notice, then jumpscare on top) and the `JumpscareImages` reload listener. `Dist.CLIENT` only. |
 | `client/spacebar/SpacebarNotice.java` | Notice HUD layer (shown again on every world join), `/disable_spacebar`, `/remove_notice` and `/restore_jump` client commands, jump suppression. Opens the quiz one tick after the command. |
 | `client/spacebar/DiffEqQuizScreen.java` | Quiz screen for `/remove_notice` and `/restore_jump` (`Purpose` enum picks title, prompt and what a correct answer does). Counts wrong attempts (difficulty = attempts / 2), special replies, unhelpful hints, a deliberately off-by-one hint after 8 misses, equation drawn at 1.75x. |
 | `client/spacebar/DiffEqGenerator.java` | Plain-Java random initial-value problems with integer answers; `next(difficulty)` widens ranges (capped at 5); rare word-answer "neutron star" question from difficulty 3. |
-| `client/jumpscare/ManateeJumpscare.java` | Client tick timer plus full-screen HUD layer and scream every `jumpscareIntervalSeconds`. |
+| `client/jumpscare/ManateeJumpscare.java` | Tick timer (fixed `jumpscareIntervalSeconds` or random 1-15 s), cover-fit full-screen HUD layer, scream, and the `/jumpscare` client command (`interval`, `random`, `off`, `now`, no args = status). |
+| `client/jumpscare/JumpscareImages.java` | Reload listener: every PNG under `textures/gui/jumpscares/` in any namespace, any size (read from the PNG header), rescanned on F3+T; `pick()` avoids repeats. |
 | `client/ClientConfigScreenHooks.java` | Registers the NeoForge config screen; called from the entry point behind a client check. |
 | `client/renderer/*Renderer.java` | GeckoLib renderers. `EvilManateeRenderer` reuses the manatee geo/animations with an alt texture plus glow mask layer. |
 
@@ -131,7 +132,7 @@ assets/miraculousmanatee/
   textures/entity/  manatee, penguin, evil_manatee, evil_manatee_glowmask
   textures/block/   one png per plant + blubber_block
   textures/item/    blubber, blubber_blaster, manatee_autograder (16x16)
-  textures/gui/     spacebar_notice (512x256), manatee_jumpscare (512x512)
+  textures/gui/     spacebar_notice (512x256), jumpscares/ (any number of PNGs, any size; manatee.png placeholder)
   sounds.json       manatee_jumpscare -> vanilla ghast screams
   blockstates/, models/block/, models/item/     one json per block / item
   lang/en_us.json   all names + config.miraculousmanatee.* and miraculousmanatee.configuration.* keys
